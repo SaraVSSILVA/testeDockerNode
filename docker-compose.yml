@@ -1,16 +1,30 @@
+version: '3.8'
+
+# Define os serviços da sua aplicação (contêineres)
 services:
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    container_name: docker-node-dev
+  # Serviço da nossa API Node.js
+  node-app:
+    build: .
     ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=development
-      - PORT=3000
+      - "4000:3000"
+    depends_on:
+      - mongo
+    # Monta o código local no contêiner para desenvolvimento
+    # Qualquer mudança no código local é refletida automaticamente
     volumes:
-      - .:/usr/src/app
-      # Evita sobrepor node_modules do container com a pasta do host:
-      - /usr/src/app/node_modules
-    command: npm run dev
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules # Impede que a pasta node_modules local sobrescreva a do contêiner
+
+  # Serviço do banco de dados MongoDB
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    # Adiciona um volume para persistir os dados do banco
+    # Assim, os dados não são perdidos quando o contêiner for parado
+    volumes:
+      - mongo-data:/data/db
+
+# Define os volumes que serão usados
+volumes:
+  mongo-data:
